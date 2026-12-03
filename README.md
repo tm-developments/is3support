@@ -1,4 +1,4 @@
-# IS3 launcher port
+# 16-Bit InstallShield3 Support
 
 A 32-bit reimplementation of the 16-bit **InstallShield3** `SETUP.EXE`
 launcher, so mid-1990s InstallShield3 installers run on modern Windows
