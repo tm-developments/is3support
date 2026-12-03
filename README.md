@@ -34,8 +34,8 @@ and script then do the install as their authors intended: the same
 wizard, files, registry entries, shortcuts and uninstall entry. There is
 no emulator, no repackaging, and no copying files out by hand. With the
 MSI installed, double-clicking the package's own `SETUP.EXE` just works.
-Packages with no 32-bit engine at all are covered by `is3conv.exe`
-(below).
+Packages with no 32-bit engine at all (a 16-bit engine only) are not
+handled by this release.
 
 Not affiliated with InstallShield or its successors, nor with Microsoft;
 nothing here is endorsed by either. "Windows 95" describes the look and
@@ -53,7 +53,7 @@ sound the setups were made for; it is Microsoft's trademark. See
     `_SETUP.DLL`, a 16-bit (NE) DLL that a 32-bit program cannot load.
     `setup32.exe` reads that file as data and converts its dialog,
     icon and string resources to their 32-bit (PE) form in memory
-    (`ne2pe.c`, the same converter `is3conv.exe` uses). So each
+    (`ne2pe.c`). So each
     package's own startup dialog appears exactly as its authors built
     it, with the original's dialog units, fonts, texts and icons, and
     no built-in substitute. No 16-bit code is ever run: only the
@@ -134,16 +134,6 @@ sound the setups were made for; it is Microsoft's trademark. See
   removes setup's temporary files once the engine has finished.
 - **`lzwserv.exe`** (embedded) replaces the 16-bit server the engine
   starts for multi-disk packages.
-- **`is3conv.exe`** converts a purely 16-bit package (16-bit engine and
-  resources only) into a copy the 32-bit engine can run. Release 1.0.0.0
-  ships no prebuilt copy (not in the MSI or the manual ZIP): build it
-  from the source (`make win`). Such
-  packages also ship and install a 16-bit `UNINST.EXE`, which 64-bit
-  Windows cannot start, so their Apps entry could not uninstall. With
-  `UNINST.EXE` beside the launcher (next item; the MSI installs it),
-  ISX 2.12's 32-bit unInstaller is installed in its place. That
-  substitution is field-tested on 32-bit packages, not yet on a
-  converted one.
 - With InstallShield Express 2.12's `UNINST.EXE` (unInstaller 2.20.924, 1999)
   and this project's `UNINST.EXE.manifest` placed next to `setup32.exe`,
   packages install it as their uninstaller instead of their own
@@ -181,8 +171,7 @@ for those who prefer no install, or Wine
 - every 16-bit piece replaced by a 32-bit one: the launcher, the
   deferred-delete agent (`_isdel.exe`, its own program as the original
   was), the multi-disk `LZWSERV.EXE`, and stand-ins for
-  16-bit script DLLs (`MYWAV.DLL`, `BWCC.DLL`); `is3conv` for packages
-  that have no 32-bit engine at all;
+  16-bit script DLLs (`MYWAV.DLL`, `BWCC.DLL`);
 - the original's 16-bit `SETUP.EXE` starts the port when double-clicked,
   including from uninstall entries that call it (`NtVdm64` mapping);
 - installs default to `Program Files (x86)` on 64-bit Windows;
@@ -285,10 +274,7 @@ missing (field-tested 2026-11-13 with Reading Blaster 9-12 and that
 | Bootstrap dialog, background bitmap, error texts | none | the package's own, from its `_SETUP.DLL` |
 | Look of the setup | classic controls in today's colors: the package's gray-backed bitmaps sit in boxes on a near-white face | the Windows 95 look it was designed for (`#C0C0C0` face, Windows 95 buttons, scroll bars and edges) |
 | Transitions | windows fade in and out, the background flashes between wizard pages, the bitmap dissolve is over within one frame | as on Windows 95: no fades, pages replace each other directly, the dissolve paced so it is seen, each step a whole number of refresh frames |
-| Packages with only a 16-bit engine | nothing to start | converted by `is3conv` into a copy the 32-bit engine runs |
 | Uninstaller | the package's own `uninst.exe` | optionally InstallShield Express 2.12's `UNINST.EXE` (the last IS3 unInstaller), elevated, Windows 95 look |
-| Setup packages nested in such a package (Barbie's `PRINTPLY\UNINSTAL` uninstaller, its own 16-bit IS3 package) | the same 16-bit engine, which 64-bit Windows cannot start | converted in place by the same `is3conv` run |
-| Uninstaller of a package with only a 16-bit engine | the 16-bit `UNINST.EXE` it ships, which 64-bit Windows cannot start, so its Apps entry cannot uninstall | converted by `is3conv`, then installed with ISX 2.12's 32-bit `UNINST.EXE` in place of the 16-bit one (when `UNINST.EXE` is beside the launcher, as the MSI installs it; not yet field-tested on a converted package) |
 | Entry in Apps / Add or Remove Programs | name and uninstall command only | Publisher, Version, icon and size filled in |
 | Sounds and pointers | today's sounds and pointers (with shadow) | Windows 95's Ding and Chord, the classic pointers, no shadow while setup is in front; your settings unchanged |
 | Taskbar | the background's preview, no progress | progress (yellow / red when waiting / on error), a preview of what is in front, About and Cancel buttons |
@@ -370,13 +356,10 @@ RTM (32-bit), XP x64 SP2, Vista x64 RTM, 7 x64 RTM, 8.1 x64, 10 x86
   |---|---|---|
   | `setup.exe`, `_setup.dll` | an InstallShield3 package | `make icons` (the launcher's icons) |
   | `w98_msg_{error,information,question,warning}.ico` | your copies of the Windows 95 message-box icons (optional) | `make w95icons W95ICONS=<folder>` (setup's message boxes; without them Windows' own icons are kept) |
-  | `_INST32I.EX_`, `_setup.lib` | an InstallShield3 package | `make check`, `make convzip`, `is3conv` (its reference) |
+  | `_INST32I.EX_`, `_setup.lib` | an InstallShield3 package | `make check` |
 
-`is3conv` takes these two as its reference, from your own package:
-`is3conv <package> <copy> <folder holding them>`; the launcher never uses
-them. `make convzip` packs `is3conv.exe` with them in a `reference\`
-folder for your own use. Release 1.0.0.0 distributes no converter ZIP, so
-no InstallShield3 engine files are distributed with it.
+The launcher never uses these two, and release 1.0.0.0 distributes no
+InstallShield3 engine files.
 
 ### Optional: the InstallShield3 uninstaller
 
@@ -437,9 +420,8 @@ cd src32
 make icons        # once: regenerate res/*.ico from ../setup.exe, ../_setup.dll
 make w95icons W95ICONS=<folder>   # optional, once: Windows 95 message-box icons
 make check        # portable core: unpack ../_INST32I.EX_ and compare
-make win          # setup32.exe, is3x86.dll, is3conv.exe, tools
+make win          # setup32.exe, is3x86.dll, tools
 make zip          # manual drop-in ZIP (the launcher and its files)
-make convzip      # converter ZIP (is3conv + reference)
 ```
 
 `make check` compares against `re/extracted`, which you create once with
