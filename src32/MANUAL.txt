@@ -270,10 +270,10 @@ Pure 16-bit packages
 Packages with no _SETUP32.LIB or _INST32I.EX_ are 16-bit only, and
 setup32.exe refuses them with Error 150. The converter for those,
 is3conv, is not part of this release: it is built from the source
-(src32\is3conv.c, see README.md), and a prebuilt copy follows in
-1.0.0.0a. It writes a converted copy of the package, and you then use
-any Method on that copy. Setups inside the package (such as Barbie Print'n
-Play's own uninstaller) are converted in the same copy. On 32-bit Windows the package's own SETUP.EXE runs
+(src32\is3conv.c, see README.md). It writes a converted copy of the
+package, and you then use any Method on that copy. Setups inside the
+package (such as Barbie Print'n Play's own uninstaller) are converted in
+the same copy. On 32-bit Windows the package's own SETUP.EXE runs
 as it is (Windows' 16-bit support, NTVDM), and the Error 150 box says
 so there; 64-bit Windows cannot run it.
 

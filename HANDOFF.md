@@ -34,6 +34,20 @@ subject for this launcher.
 
 ## 2. Current status — READ THIS BEFORE DOING ANYTHING
 
+### 2026-12-03 -- published on GitHub (tm-developments/is3support)
+
+Repo https://github.com/tm-developments/is3support (public; created with no README / license, SHA-1).  main =
+32d9750 (release commit), 1354e40 (owner's README title on GitHub), 9801dc3 (NOTICE.txt heading "16-Bit
+InstallShield3 Support -- third-party notices", was "IS3 launcher port"); annotated tag v1.0.0.0 -> 9801dc3, pushed
+(do not move it: the MSI's ARPREADME links into it).  MSI rebuilt with the Apps links (owner): ARPURLINFOABOUT =
+the repo, ARPHELPLINK = /issues, ARPURLUPDATEINFO = /releases, ARPREADME = /blob/v1.0.0.0/README.md (DevStudio
+adds a type-51 SetARPReadme), ARPCONTACT "T.M. DEVELOPMENTS (GitHub Issues)"; cab = FREEZE CHK-5l but NOTICE.txt
+(e9cd11f5..., 6,770 B); product version / codes unchanged; no personal details.  Release asset name
+16BitInstallShield3Support.msi (sha256 7269350d...); release title "16-Bit InstallShield3 Support (v1.0.0.0)".
+After the tag (owner: no promises of a next version): RELEASE-NOTES.md lost "Coming in 1.0.0.0a"; README.md and
+src32/MANUAL.txt no longer say a prebuilt is3conv "follows in 1.0.0.0a" (manual ZIP rebuilt, MANUAL.txt
+bfa98f90..., sha256 1a20337e...; the tag's copy keeps the old sentence).  Push only main (never private-history).
+
 ### 2026-12-03 -- Claude credit names the model (owner)
 
 Owner: mention that Opus 5.5 Medium was used.  The credit now reads "vibe-coded with Claude by Anthropic, PBC
@@ -47,7 +61,7 @@ dist\msi\16BitInstallShield3Support.msi 336ea38d..., 1,709,056 B: Data1.cab memb
 CHK-5l) but NOTICE.txt (148f6f84..., 6,746 B); tables = the accepted 88b0fdae...'s but File / MsiFileHash
 (NOTICE.txt) and Control LicenseAgreement/Memo (no \operator, "(1999)"); no author or account name anywhere in
 the file.  No ARP help / update links yet (owner: added later by swapping the release's MSI asset with a new
-SHA256SUMS.txt).  Copied to distelease as 16BitInstallShield3Support-1.0.0.0.msi (sha256 34a9e4d3...);
+SHA256SUMS.txt).  Copied to dist\release as 16BitInstallShield3Support-1.0.0.0.msi (sha256 34a9e4d3...);
 SHA256SUMS.txt redone (LF, `sha256sum -c` passes; manual ZIP c259e213...).
 
 ### 2026-12-03 -- InstallShield Express 2.12 dated 1999 (owner)

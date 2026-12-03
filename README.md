@@ -137,7 +137,7 @@ sound the setups were made for; it is Microsoft's trademark. See
 - **`is3conv.exe`** converts a purely 16-bit package (16-bit engine and
   resources only) into a copy the 32-bit engine can run. Release 1.0.0.0
   ships no prebuilt copy (not in the MSI or the manual ZIP): build it
-  from the source (`make win`); a prebuilt copy follows in 1.0.0.0a. Such
+  from the source (`make win`). Such
   packages also ship and install a 16-bit `UNINST.EXE`, which 64-bit
   Windows cannot start, so their Apps entry could not uninstall. With
   `UNINST.EXE` beside the launcher (next item; the MSI installs it),
