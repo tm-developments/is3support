@@ -1,5 +1,5 @@
-IS3 launcher port -- third-party notices
-========================================
+16-Bit InstallShield3 Support -- third-party notices
+====================================================
 
 This project is an independent, clean reimplementation of the 16-bit
 InstallShield3 SETUP.EXE launcher. It is not affiliated with or endorsed
