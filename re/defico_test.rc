@@ -1,0 +1,3 @@
+/* defico_test.c's deficot1.exe: an EXE with an icon of its own
+ * (SETUP.EXE's 7001, as setup32.exe). */
+7001 ICON "res/SETUP_EXE_7001.ico"

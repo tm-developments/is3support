@@ -1,0 +1,175 @@
+/* launcher.rc -- resources for the 32-bit launcher.
+ *
+ * A 32-bit process cannot LoadLibrary the original 16-bit _setup.dll, so
+ * its resources are compiled in here instead.  IDs are preserved from
+ * the original (icon 7001, dialog 7500, string tables 442/445/697) so
+ * anything that refers to them by number still works.
+ *
+ * Extracted by ../re/resextract.py; see ../re/resources/_setup_dll.rc
+ * for the dialog template and full string tables.
+ */
+#include <windows.h>
+
+/* Port addition: the launcher's execution level (requireAdministrator).
+ * Not in the resource-only _setup32.dll, which is built from this same
+ * script with IS3_RESOURCE_DLL defined.  See setup32.manifest. */
+#ifndef IS3_RESOURCE_DLL
+1 24 "setup32.manifest"     /* CREATEPROCESS_MANIFEST_RESOURCE_ID, RT_MANIFEST */
+#endif
+
+/* Version information (owner, 2026-11-13).  Modeled on the original
+ * SETUP.EXE's block (translation 0409/1252, version 3.00.116.0, the
+ * original's LegalCopyright text verbatim after the port's own, then the
+ * current trademark owner).  CompanyName is the port's publisher, not
+ * InstallShield's.  ProductName is the port's product, matching the MSI
+ * (owner, 2026-11-13; the original's was "InstallShield").  The NtVdm64
+ * mapping matches the package's 16-bit SETUP.EXE, never this 32-bit
+ * image, so the change does not affect it.  "\251" is
+ * the copyright sign in code page 1252.  Launchers only, not
+ * _setup32.dll. */
+#ifndef IS3_RESOURCE_DLL
+/* Owner 2026-12-02: the Windows 95 icons and sounds built in (make
+ * w95icons / w95sounds; NOTICE.txt) are named as Microsoft's, as the look
+ * DLL's version block does; a build without them claims nothing. */
+#if defined(IS3_W95ICONS) && defined(IS3_W95SOUNDS)
+#define IS3_MS_NOTE " Windows 95 icons and sounds \251 Microsoft Corporation."
+#elif defined(IS3_W95ICONS)
+#define IS3_MS_NOTE " Windows 95 icons \251 Microsoft Corporation."
+#else
+#define IS3_MS_NOTE ""
+#endif
+1 VERSIONINFO
+FILEVERSION     3,0,116,0
+PRODUCTVERSION  3,0,116,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "CompanyName",     "T.M. DEVELOPMENTS"
+            VALUE "FileDescription", "32-Bit Setup Launcher (InstallShield3)"
+            VALUE "FileVersion",     "3.0.116.0"
+            VALUE "LegalCopyright",  "Port: \251 2026 T.M. DEVELOPMENTS; "
+                                     "Original: Copyright InstallShield "
+                                     "Corporation, Inc. 1990-1996 "
+                                     "Phone : (847) 240-9111. "
+                                     "InstallShield is a registered "
+                                     "trademark of Flexera Software LLC."
+                                     IS3_MS_NOTE
+            VALUE "OriginalFilename", "setup32.exe"
+            VALUE "ProductName",     "16-Bit InstallShield3 Support"
+            VALUE "ProductVersion",  "3.0.116.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1252
+    END
+END
+#endif
+
+/* Port addition: the Program Files (x86) redirect hook (x86redir.c ->
+ * is3x86.dll), written to the temp dir and injected into the engine by
+ * x86inject.c.  Only in setup32.exe, not in the resource DLL. */
+#ifdef IS3_EMBED_X86HOOK
+7900 RCDATA "is3x86.dll"
+#endif
+
+/* Port addition (2026-11-12): the 32-bit LZWSERV replacement
+ * (lzwserv.c), written in place of the container's 16-bit LZWSERV.EXE.
+ * The engine starts it to unpack members that span disks.  In both
+ * launchers. */
+#ifndef IS3_RESOURCE_DLL
+7901 RCDATA "lzwserv.exe"
+#endif
+
+/* Icon 7001.  The launcher carries SETUP.EXE's own icon 7001: the
+ * original looks icons up in the package's _SETUP.DLL first and falls
+ * back to its own module (sub_5158 -> sub_525E), and many _SETUP.DLL
+ * copies (the repo's included) name their icons SETUP_ICON1/2, not 7001.
+ * The resource DLL keeps _setup.dll's own pair.  The launcher's copy
+ * adds 48 / 64 / 128 / 256 px images upscaled from the original (owner
+ * 2026-11-17, re/iconscale.py); its 32 px image is the original's byte
+ * for byte, so loads at 32 px (and Windows' own 16 px shrink) are as
+ * before. */
+#ifdef IS3_RESOURCE_DLL
+7001 ICON "res/SETUP_ICON1.ico"
+7002 ICON "res/SETUP_ICON2.ico"
+#else
+7001 ICON "res/SETUP_EXE_7001L.ico"
+/* The Windows 95 message-box icons (make w95icons) in the same windres
+ * run: each run numbers its icon images from 1, and two .res files
+ * linked together collide -- the stop icon's group then pointed at
+ * icon 7001's image (owner field report 2026-11-14: Error 150 showed
+ * the setup icon). */
+#ifdef IS3_W95ICONS
+#include "w95icons.rc"
+#endif
+#endif
+
+/* Dialog 7500 and STRING 7111: only in the resource DLL _setup32.dll.
+ * The original SETUP.EXE has no DIALOG 7500 of its own (its resources:
+ * icon 7001, DIALOG 7501, STRINGs 7067/7112); it creates the bootstrap
+ * dialog from the package's _SETUP.DLL alone (owner, eXeScope, and
+ * FINDINGS), so the launchers carry no built-in copy (owner decision
+ * 2026-11-13; it was a fallback for an unparsable _SETUP.DLL).
+ *
+ * Dialog 7500: the "preparing the wizard" bootstrap box.  IDOK and
+ * IDCANCEL sit outside the client area in the original -- present for
+ * message handling, never visible.  Style and text-control bits follow
+ * the original (0x80C000C0: no WS_SYSMENU, so no close box; control 101
+ * 0x50020080: SS_LEFT | SS_NOPREFIX). */
+#ifdef IS3_RESOURCE_DLL
+7500 DIALOG 72, 53, 198, 66
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+CAPTION "Setup"
+FONT 8, "MS Sans Serif"
+BEGIN
+    /* "%P" is replaced at WM_INITDIALOG by [Startup] AppName + " "
+     * (sub_4BA2, statusdlg.c); the trailing space is the original's. */
+    LTEXT  "%PSetup is preparing the InstallShield(r) Wizard which will "
+           "guide you through the rest of the setup process.  Please wait. ",
+           101, 39, 9, 150, 33, SS_NOPREFIX | WS_GROUP
+    ICON   "", 7001, 8, 10, 21, 20, SS_ICON
+    DEFPUSHBUTTON "OK",     IDOK,     62, 127, 46, 20, WS_GROUP
+    PUSHBUTTON    "Cancel", IDCANCEL, 126, 126, 40, 20
+    /* 0x50000007: SS_BLACKFRAME, the gauge's frame (hidden once the
+     * ISBarCls gauge is laid over it). */
+    CONTROL "", 7250, "STATIC", SS_BLACKFRAME, 38, 45, 146, 13
+END
+
+STRINGTABLE
+BEGIN
+    7111 "2000"
+END
+#endif
+
+/* _SETUP.DLL's other strings: the error caption 7110 and the gauge's
+ * "%d %%" 11146.  The launchers read them from the package's _SETUP.DLL
+ * (setupres.c); only the resource DLL carries them. */
+#ifdef IS3_RESOURCE_DLL
+STRINGTABLE
+BEGIN
+    7110 "Setup Initialization Error"
+    11146 "%d %%"
+END
+#endif
+
+/* SETUP.EXE's own strings (eXeScope; FINDINGS "The error routine"):
+ * Error 103's text and caption, shown when _SETUP.DLL is missing and so
+ * cannot supply them (sub_1630 loads both from SETUP.EXE then). */
+#ifndef IS3_RESOURCE_DLL
+STRINGTABLE
+BEGIN
+    7067 "Setup is unable to find _SETUP.DLL, which is needed to complete the installation.\n\nError 103"
+END
+#endif
+STRINGTABLE
+BEGIN
+    7112 "Setup Initialization Error"
+END

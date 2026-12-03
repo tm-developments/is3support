@@ -1,0 +1,61 @@
+# Allow-list: only this project's own sources, tools and documents are
+# published.  Everything else -- the original InstallShield binaries in the
+# repo root, extracted members and resources, test packages, build output,
+# and the icons extracted from the originals -- stays local.  See NOTICE.txt.
+
+/*
+!/.gitignore
+!/LICENSE.txt
+!/NOTICE.txt
+!/.gitattributes
+!/README.md
+!/HANDOFF.md
+!/CLAUDE.md
+!/.clauderules
+!/TOOLS.md
+!/re/
+!/src32/
+!/msi/
+!/picker/
+
+# msi/: the DevStudio 9 project spec only (no .ism, no build output).
+/msi/*
+!/msi/*.md
+!/msi/*.rtf
+
+# re/: tools, harness sources and the findings; no extracted data, no
+# test packages, no harness binaries.
+/re/*
+!/re/*.py
+!/re/*.c
+!/re/jlclose_btn.ps1
+!/re/*.rc
+!/re/*.md
+
+# picker/: the setup picker's sources (Borland C++ 5), not its build output.
+/picker/*
+!/picker/*.c
+!/picker/*.h
+!/picker/*.rc
+!/picker/*.def
+!/picker/*.manifest
+!/picker/makefile
+
+# src32/: sources, resource scripts, manifests, Makefile, README.  No build
+# output, no res/ (regenerate with `make icons`), no IsUninst.exe.
+/src32/*
+!/src32/*.c
+!/src32/*.h
+!/src32/*.rc
+!/src32/*.manifest
+!/src32/*.def
+!/src32/Makefile
+!/src32/README.md
+!/src32/MANUAL.txt
+!/src32/IS3CONV.txt
+!/src32/IS3Sandbox.bat
+# build output (copied from uninst.manifest by make win)
+/src32/UNINST.EXE.manifest
+# build output (make: SHA-256 of the shipped uninstaller set)
+/src32/uninsthash.h
+/picker/toolhash.h

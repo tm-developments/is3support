@@ -1,0 +1,129 @@
+IS3 launcher port -- third-party notices
+========================================
+
+This project is an independent, clean reimplementation of the 16-bit
+InstallShield3 SETUP.EXE launcher. It is not affiliated with or endorsed
+by Stirling Technologies, InstallShield Software Corporation, Flexera,
+Revenera, Microsoft, or any successor. "InstallShield" is a trademark of
+its respective owner and is used here only to describe what this
+software is compatible with.
+
+No original InstallShield binaries are included in this repository. To
+build the launcher's icons, run the reference checks, or ship the IS3
+uninstaller next to the launcher, you supply your own copies of the
+original files (see README.md, "What you need").
+
+Released builds (the MSI and the manual ZIP) are
+different:
+
+- setup32.exe carries the original InstallShield3 SETUP.EXE and
+  _SETUP.DLL icons, kept so that the launcher looks like the original.
+  Its SETUP.EXE icon also has 16, 48, 64, 128 and 256 px images derived
+  from the original's 32 px image (scaled up by nearest neighbor, `make`
+  runs re/iconscale.py on the builder's own copy), so Explorer's large
+  views show its own pixels in blocks; the original image is unchanged.
+- setup32.exe, is3x86.dll and lzwserv.exe carry four Windows 95
+  message-box icons (error, information, question, warning), Microsoft's
+  originals, so that setup's message boxes look as they did on
+  Windows 95. They are not in this repository: a build adds them only
+  from the builder's own copies (`make w95icons`), and without them the
+  boxes keep the icons of the running Windows.
+- The same three files and the uninstaller's version.dll carry two
+  Windows 95 sounds, CHORD.WAV and DING.WAV, Microsoft's originals,
+  played in setup's own processes for the events Windows 95 used them
+  for. They are not in this repository either: a build adds them only
+  from the builder's own copies (`make w95sounds`), and without them
+  setup plays the running Windows' own sounds. The taskbar preview's
+  Cancel button uses a Windows 95 icon too, added the same way. The
+  Windows 95 mouse pointers setup shows are Windows' own, from its
+  user32.dll; none are shipped.
+- UNINST.EXE is the InstallShield unInstaller 2.20.924 as shipped with
+  InstallShield Express 2.12 (1999), unmodified, so that IS3 programs can be
+  uninstalled on current Windows. UNINST.EXE.manifest beside it and the
+  IS3.UninstLook folder (version.dll, IS3.UninstLook.manifest) are this
+  project's own files: administrator rights, and the Windows 95 look,
+  drawn by this project's code, which passes every version.dll call on
+  to Windows' own.
+
+All of these remain the property of their respective owners. No other
+original code or data is included.
+
+
+InstallShield3 uninstaller (UNINST.EXE)
+----------------------------------------
+
+UNINST.EXE in released builds is third-party software: InstallShield
+unInstaller 2.20.924, as shipped with InstallShield Express 2.12 (1999),
+"Copyright InstallShield Corporation, Inc. 1990-1996".
+InstallShield is a registered trademark of Flexera Software LLC.
+
+- It is NOT covered by this project's MIT license (LICENSE). That
+  license applies only to this project's own code and documents.
+- This project did not write it, has no source code for it, and is not
+  affiliated with or endorsed by InstallShield, Flexera, Revenera or any
+  successor. No support or updates for it are available from them
+  through this project.
+- It is unmodified. Its behavior on current Windows (administrator
+  rights, the Windows 95 look) comes from UNINST.EXE.manifest and the
+  IS3.UninstLook folder, separate files written by this project. It is not digitally signed.
+- It is included as-is, without warranty of any kind, express or
+  implied, for the sole purpose of uninstalling programs installed with
+  InstallShield3. Use it at your own risk.
+- It is included without a license from the rights holder. If you are
+  unsure whether you may use or pass on this file, delete it: the
+  launcher works without it, and setups then install the package's own
+  uninstaller. Rights holders who object to its inclusion can contact
+  the project, and it will be removed from future releases.
+- When present, setups install it as %WINDIR%\uninst.exe. That single
+  file is shared by every program installed with InstallShield3 on the
+  computer, so from then on all of them are uninstalled by this copy,
+  including ones installed before.
+- The MSI installs it there itself, at once: %WINDIR%\uninst.exe,
+  %WINDIR%\uninst.exe.manifest and the %WINDIR%\IS3.UninstLook folder
+  (version.dll, IS3.UninstLook.manifest), replacing any uninst.exe
+  already there, besides the copy in its install folder. Those four
+  files in %WINDIR% stay when the MSI is uninstalled, because every
+  InstallShield3 program's uninstall entry runs %WINDIR%\uninst.exe;
+  a repair of the MSI puts them back. To go without them, delete the
+  install folder's UNINST.EXE and UNINST.EXE.manifest and those files
+  in %WINDIR%; programs whose uninstall entry already uses
+  %WINDIR%\uninst.exe then need an InstallShield3 uninst.exe there to
+  be uninstalled.
+
+
+PKWare DCL "implode" decompressor
+---------------------------------
+
+src32/blast.c, src32/blast.h and re/blast.py decode the PKWare Data
+Compression Library "implode" format. Their structure and Huffman tables
+follow Mark Adler's blast.c (part of the zlib distribution's contrib/),
+which carries this license:
+
+  Copyright (C) 2003, 2012, 2013 Mark Adler
+
+  This software is provided 'as-is', without any express or implied
+  warranty.  In no event will the author be held liable for any damages
+  arising from the use of this software.
+
+  Permission is granted to anyone to use this software for any purpose,
+  including commercial applications, and to alter it and redistribute it
+  freely, subject to the following restrictions:
+
+  1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+  2. Altered source versions must be plainly marked as such, and must not
+     be misrepresented as being the original software.
+  3. This notice may not be removed or altered from any source
+     distribution.
+
+The versions here are altered (rewritten in this project's style, with a
+different API); they are not the original blast.c.
+
+
+Ordinal tables
+--------------
+
+re/ordmap.py lists Windows 3.x KERNEL / USER / GDI / KEYBOARD export
+ordinals, taken as facts from Wine's .spec files.

@@ -1,0 +1,49 @@
+/* isdel.rc -- resources for _isdel.exe (isdelmain.c).
+ *
+ * No icon: the original 16-bit _ISDEL.EXE has none either (owner,
+ * 2026-11-17).  The manifest is the launcher's (asInvoker, GDI scaling).
+ * Version block (owner, 2026-11-17): the original's (2.20.900.0,
+ * translation 0409/1252) with the port's ProductName "16-Bit
+ * InstallShield3 Support" (as setup32.exe; original "InstallShield"),
+ * CompanyName, FileDescription "32-Bit InstallShield3 Deleter." (the
+ * original's "InstallShield Deleter. ") and LegalCopyright: the port's
+ * line and trademark note as in launcher.rc, around the original
+ * _ISDEL.EXE's own Stirling Technologies 1990-1995 text.  File name all
+ * lowercase, _isdel.exe (owner, 2026-11-17).  The NtVdm64 mapping looks only at
+ * 16-bit images, so this block cannot make Windows map anything to it. */
+#include <windows.h>
+
+1 24 "setup32.manifest"     /* CREATEPROCESS_MANIFEST_RESOURCE_ID, RT_MANIFEST */
+
+1 VERSIONINFO
+FILEVERSION     2,20,900,0
+PRODUCTVERSION  2,20,900,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "CompanyName",     "T.M. DEVELOPMENTS"
+            VALUE "FileDescription", "32-Bit InstallShield3 Deleter."
+            VALUE "FileVersion",     "2.20.900.0"
+            VALUE "LegalCopyright",  "Port: \251 2026 T.M. DEVELOPMENTS; "
+                                     "Original: Copyright Stirling "
+                                     "Technologies, Inc. 1990-1995 "
+                                     "Phone : (708) 240-9111. "
+                                     "InstallShield is a registered "
+                                     "trademark of Flexera Software LLC."
+            VALUE "OriginalFilename", "_isdel.exe"
+            VALUE "ProductName",     "16-Bit InstallShield3 Support"
+            VALUE "ProductVersion",  "2.20.900.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1252
+    END
+END

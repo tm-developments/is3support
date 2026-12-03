@@ -1,0 +1,148 @@
+# .clauderules — InstallShield3 launcher port
+#
+# Conventions for any agent working in C:\Ports\IS3_Setup.
+# Read HANDOFF.md first; it carries the project state and the verified
+# findings. re/FINDINGS.md is the authoritative reverse-engineering
+# record. Neither is optional reading before changing code.
+
+## Project invariants — do not change these without being asked
+
+- Output is **x86 32-bit**. Not x64. Not "64-bit with a 32-bit shim".
+- Target floor is **Windows XP** (NT 5.1), including XP x64 via WOW64.
+- Toolchain is **MinGW-w64**, C99, Win32 API directly. No C++, no MSVC
+  project files, no CMake.
+- **ANSI (`-A`) APIs throughout.** Do NOT add `-municode` or switch to
+  wide APIs: the engine's INI handoff is ANSI, and widening it changes
+  the bytes landing in `_INS0432.INI`.
+- `C:\Ports\IS3_x86-64` is **out of scope**. Do not read or write it.
+- Original binaries in the repo root (`setup.exe`, `_setup.dll`,
+  `_ISDEL.EXE`, `_setup.lib`, `_INST32I.EX_`, `SETUP.INS`) are
+  **read-only reference material**. Never modify or overwrite them.
+
+## Fidelity rule
+
+Stay faithful to the original. When you must deviate:
+
+1. Do it deliberately.
+2. Comment the deviation **in the source**, with the reason.
+3. Add it to the deviations table in `src32/README.md` and HANDOFF.md §5.
+
+"Faithful" means matching observable behavior, including quirks:
+`16on16`'s first-character parse, leading spaces on switch strings, the
+strictly-greater-than free-space test, `OF_DELETE` cleanup semantics.
+Do not tidy these into something more sensible.
+
+## Build
+
+```
+cd src32
+make win CROSS=      # native MinGW on Windows
+make win             # cross from Linux (i686-w64-mingw32- prefix)
+make check           # portable regression test
+```
+
+Required flags — the Makefile has them, keep them:
+
+```
+-std=c99 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -O2 -m32
+-march=i586 -mtune=generic -D__USE_MINGW_ANSI_STDIO=0
+-D_WIN32_WINNT=0x0501 -DWINVER=0x0501 -D_WIN32_IE=0x0600
+-Wl,--major-subsystem-version,5 -Wl,--minor-subsystem-version,1
+```
+
+- `-march=i586` (2026-11-14) keeps SSE2 out: this GCC defaults to
+  pentium4, which crashes on XP-era CPUs. Owner: this is the one
+  permanent build for every Windows; never add an SSE / SSE2 / x64
+  variant or a per-OS build. Do not use `%z` / `%ll` /
+  `%hh` in format strings (msvcrt printf, `__USE_MINGW_ANSI_STDIO=0`).
+
+- **All translation units must compile with zero diagnostics** at those
+  warning levels. They currently do. Do not lower the warning level to
+  make a change pass.
+- `-Wconversion` is deliberate: it catches the implicit narrowing that
+  16→32-bit ports leak. Keep it on.
+- The two `--subsystem-version` linker flags are **load-bearing for XP**.
+  Removing them produces a binary that silently refuses to start there.
+- `make check` must stay green. It byte-compares all four extracted
+  container members against `re/extracted/`.
+
+## Code conventions
+
+- Portable modules (`blast.c`, `is3pack.c`, `is3lib.c`, `is3util.c`,
+  `is3err.c`) must **not** include `windows.h`. They are host-testable
+  and `make check` depends on that.
+- Win32 modules may use `windows.h` freely but must stay within the XP
+  API surface.
+- Cast function pointers from `GetProcAddress` **directly from
+  `FARPROC`**, never via `void *`.
+- Load post-XP APIs dynamically (`LoadLibrary` + `GetProcAddress`) and
+  degrade silently when absent — see `holders.c` for the pattern.
+- Comment blocks on every module should say what the original did and
+  where (address), not just what the C does.
+- Error codes: 101–112 are the original's, with their string-table ids.
+  Port-added codes start at **150** and must stay outside 101–112.
+- American spelling everywhere we write: docs, code comments, harness
+  messages (color, behavior, gray, center, license, -ize). Leave alone
+  anything quoted from the original binaries, real identifiers and
+  property / class names (e.g. `IS3X86_GreyDlgProc`) (owner, 2026-11-18).
+- The product is written "InstallShield5", one word, as it was marketed
+  and as its About box says; a version joins it with a dot, as
+  "InstallShield5.5" was written: "InstallShield5.51", "InstallShield5.x".
+  "unInstallShield 5.51" (the uninstaller's own name) is left as is
+  (owner, 2026-11-18).
+
+## Reverse engineering conventions
+
+- `re/*.py` are analysis tools, not build artifacts. Keep them working.
+- NE relocation records are **chain heads**, not call sites. Use
+  `re/xref.py`, never raw record counts.
+- `re/dis.py` needs `/tmp/seg1.asm` regenerated after a container
+  restart.
+- Record every new finding in `re/FINDINGS.md`, with addresses.
+- When a previous finding turns out wrong, **add a CORRECTION section**
+  rather than silently editing the old text, and add a row to HANDOFF.md
+  §9. Several beliefs in this project were plausible and wrong; the
+  record of which ones matters.
+
+## Testing discipline
+
+- There is **no Wine** available in the cloud container or the device VM.
+  Win32 code is compile-verified only. Say so; do not imply a Win32 path
+  has been executed when it has not.
+- The portable core IS executed and byte-verified against the real
+  sample. Distinguish the two in any status report.
+- Before claiming a fix works, confirm the user ran the **current**
+  binary. A stale copy has already cost one debugging round: the
+  leftover `_INS0432.INI` proved an old build had been run.
+- There is no diagnostic log any more (owner decision 2026-11-12: `/log`,
+  `IS3_DEBUG`, `is3launch.log`, `is3isdel.log` and `is3x86.log` were
+  removed; `/log` is now forwarded to the engine like any switch).
+  Diagnose from field reports, the harnesses in `re/`, and what is left
+  on disk: an `_INS0432.INI` still present after a failure means the
+  engine never read it. Prefer asking for evidence over theorizing.
+
+## Diagnosing the "_SETUP.LIB" dialog
+
+```
+Setup requires _SETUP.DLL and _ISRES.DLL (located in _SETUP.LIB) ...
+```
+
+This message comes from the **engine**, not the launcher, and it almost
+never means what it says. Read it as "the engine could not work out where
+the package is". Three traced causes, in order of likelihood:
+
+1. `CmdLine` malformed — a leading program path, or a missing `-f`
+2. `CmdLine` never reached the engine — profile-cache staleness
+3. the package genuinely has a 16-bit `_ISRES.DLL` (then Error 150 is
+   correct and the package is out of scope)
+
+Read `_INS0432.INI` back (`[CommandLine] CmdLine`, the way the engine
+does) before assuming anything about the library.
+
+## Device / environment notes
+
+- Work on files under `C:\Ports\IS3_Setup` through the device tools.
+- The device sandbox **cannot delete** files in connected folders;
+  `rm` fails with "Operation not permitted". Overwrite in place.
+- Cross-building happens in the cloud container; staging files across is
+  required to compile. The device VM has no MinGW.

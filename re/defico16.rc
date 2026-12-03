@@ -1,0 +1,4 @@
+/* defico_test.c's deficot2.exe: an EXE whose only icon is 16 px (made
+ * from SETUP.EXE's 7001 the way Windows shrinks it), so every larger
+ * size the look gives a window is scaled up by nearest neighbor. */
+7001 ICON "defico16.ico"

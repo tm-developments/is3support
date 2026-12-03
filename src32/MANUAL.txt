@@ -1,0 +1,297 @@
+16-Bit InstallShield3 Support -- manual (drop-in) install
+=========================================================
+
+This ZIP is the manual alternative to the MSI. Nothing is installed or
+registered: you run the launcher yourself. Use it if you prefer not to
+install anything, or under Wine (which does not use the MSI's
+NtVdm64 mapping).
+
+The same files run on every Windows from XP (any service pack, any
+Pentium-class CPU, no SSE2 needed) to Windows 11.
+
+This port was vibe-coded with Claude by Anthropic, PBC (Opus 5.5,
+Medium effort).
+
+What is in this ZIP
+-------------------
+
+  setup32.exe            The launcher. Replaces an InstallShield3
+                         package's 16-bit SETUP.EXE, for packages of
+                         32-bit programs (the usual case).
+  _isdel.exe             The launcher's helper: removes setup's
+                         temporary files once setup has finished, as
+                         InstallShield's own _ISDEL.EXE did. Keep it
+                         beside setup32.exe (in the package folder,
+                         replace the package's own _ISDEL.EXE with it).
+  UNINST.EXE,            The InstallShield3 uninstaller (from
+  UNINST.EXE.manifest,   InstallShield Express 2.12), its manifest and
+  IS3.UninstLook folder  its Windows 95 look, see "Uninstaller" below.
+  LICENSE.txt,           MIT license and third-party notices.
+  NOTICE.txt
+
+What you will see
+-----------------
+
+The setup looks and sounds as it did on Windows 95: gray Windows 95
+windows, buttons and message boxes, Windows 95's Ding and Chord sounds
+for beeps and message boxes, and the classic mouse pointers without a
+shadow while setup is in front. Your own Windows settings (colors,
+sound scheme, pointer scheme, pointer shadow) are not changed: the
+shadow comes back as soon as you switch to another program. On Windows
+7 and later the taskbar button shows the copy progress (yellow while
+setup waits for you, red on an error), and its preview has About and
+Cancel buttons. The uninstaller behaves the same.
+
+Method 1: drop into the package folder
+--------------------------------------
+
+1. Copy setup32.exe into the folder that holds the package's SETUP.EXE
+   and SETUP.INS (a copy of the CD/floppy contents on your hard disk).
+2. Run setup32.exe instead of SETUP.EXE.
+
+The launcher works exactly like the original: it finds the package in
+its own folder, including the package's SETUP.BMP background,
+_SETUP.DLL and SETUP.INI. Any switches you would give SETUP.EXE
+(-s, -f<script>, -z, ...) work the same way.
+
+Do not start the package's setup engine (INSTALL.EXE, or a file
+unpacked from _INST32I.EX_) directly instead: it installs, but makes no
+Start-menu shortcuts ("Can't Create Program Group"), misreads switches
+such as -f, and misses the launcher's fixes for current Windows.
+The "setup32.exe" in the Is3Engine.zip found online is such an engine
+("InstallShield Engine EXE" 3.00.117), not this launcher
+("32-Bit Setup Launcher (InstallShield3)"); check the file's Properties.
+It is also a single engine revision (3.00.117), while each package was
+built for its own; the launcher always runs the package's own engine.
+
+Method 2: run it from anywhere (CD, ISO, read-only folder)
+----------------------------------------------------------
+
+Keep setup32.exe anywhere and name the package with -is3pkg, as the
+FIRST argument, quoted. Name the package's 16-bit SETUP.EXE, its
+SETUP.INS, or the folder itself (ending in a backslash); only the
+folder part is used:
+
+  setup32.exe -is3pkg"D:\SETUP.EXE"
+  setup32.exe -is3pkg"D:\WIN95\SETUP.INS" -s
+  setup32.exe -is3pkg"C:\Games\Rugrats\SETUP\"
+
+That folder becomes the package folder: the launcher takes the setup
+engine, SETUP.INS, _SETUP.DLL, SETUP.INI and SETUP.BMP from there, as if
+it had been copied into it. The rest of the command line goes to the
+setup as usual (see "Switches"). A shortcut to setup32.exe with these
+arguments works too.
+
+Some titles must be installed from a drive root (run-from-CD games such
+as Barbie): use the CD/ISO itself, or SUBST a folder to a drive letter.
+
+Switches
+--------
+
+The launcher takes the same switches as the original InstallShield3
+SETUP.EXE, starting with - or /, in upper or lower case. Give them after
+-is3pkg"..." when you use it. The whole command line is also passed on
+to the package's own setup engine, as the original did.
+
+  -is3pkg"<path>"   This launcher only (not in the original): run the
+                    package in the folder of <path> (see Method 2).
+                    Must be the first argument.
+
+  -f<script>        Run another InstallShield script instead of
+                    SETUP.INS, for example a package's uninstall
+                    script:
+                      setup32.exe -funiRBM.ins
+                    A name without a folder is looked up in the package
+                    folder; a name without an extension gets .INS. Quote
+                    a name that contains spaces: -f"My Setup.ins". A
+                    full path (C:\...\name.INS) is used as given; the
+                    engine then reads that folder's support files
+                    (_SETUP.LIB and the rest) next to the script, while
+                    the launcher still takes the engine from the package
+                    folder. To run a complete setup that lives in
+                    another folder, use -is3pkg instead.
+
+  -s                No "Setup is preparing the InstallShield Wizard"
+                    dialog. Also passed on to the package's setup
+                    engine, which uses -s for a silent install: the
+                    answers come from SETUP.ISS in the package folder
+                    (beside SETUP.INS), and the result goes to
+                    SETUP.LOG there (ResultCode=0 means success).
+  -r                Passed on to the engine: run the setup normally and
+                    record your answers to SETUP.ISS in the Windows
+                    folder (C:\WINDOWS\SETUP.ISS), for a later -s.
+                    Only later engines record (3.00.104 and newer, e.g.
+                    Reading Blaster, Rugrats); older ones such as Full
+                    Tilt! Pinball's (3.00.077) and iM1A2 Abrams' (2.20.908)
+                    ignore -r and write nothing, though they still play
+                    back a SETUP.ISS with -s. Which package has which engine
+                    is up to the package, not this launcher. A silent
+                    setup started without administrator rights still
+                    shows one UAC prompt.
+
+Silent install, step by step:
+
+  1. setup32.exe -r          (or "setup -r" in the package folder with
+                             the MSI installed); answer the dialogs.
+                             Writes C:\WINDOWS\SETUP.ISS.
+  2. Copy C:\WINDOWS\SETUP.ISS into the package folder, beside
+     SETUP.INS (so a CD needs a copy on the hard disk).
+  3. setup32.exe -s          SETUP.LOG in the package folder then says
+                             ResultCode=0 on success (tested with
+                             Reading Blaster 9-12).
+
+  SETUP.ISS holds the folder you chose, word for word (for example
+  szPath=C:\Program Files\...). A silent install shows no dialogs, so
+  the launcher's Program Files (x86) default does not apply: edit that
+  line if needed. The engines also know -f1<file> / -f2<file> for other
+  response / log file names, but the original SETUP.EXE (and so this
+  launcher) reads any -f as a script name, so they cannot be used here.
+
+  -SMS              Keep the launcher running until the whole setup has
+                    finished, so a batch file or another program that
+                    starts it can wait for the end (originally for
+                    Microsoft SMS).
+
+  -m<name>          Ask the setup to write a MIF status file <name>
+  -m1<serial>       (Microsoft SMS). Normally set by the package's
+                    SETUP.INI [Mif] section; the launcher passes them on.
+
+  -z                Do not add the original's default -z1 to the engine
+                    command line. Kept for compatibility; -z1 has no
+                    effect on the 32-bit engines.
+
+Examples:
+
+  setup32.exe -is3pkg"D:\SETUP.EXE"
+      install the package on drive D:
+  setup32.exe -is3pkg"C:\Program Files\RBM\setup.exe" -funiRBM.ins
+      run that package's uninstall script
+  setup32.exe -is3pkg"E:\INSTALL\SETUP.INS" -SMS
+      install from E:\INSTALL and return only when it has finished
+
+Uninstaller
+-----------
+
+Keep UNINST.EXE, UNINST.EXE.manifest and the IS3.UninstLook folder
+(with both files in it) together beside setup32.exe. Copy all three or
+none: without the folder, Windows refuses to start the uninstaller
+("side-by-side configuration is incorrect"). UNINST.EXE is the
+InstallShield3 uninstaller as shipped with InstallShield Express 2.12
+(version 2.20.924, 1999), the last of its line; the manifest, a separate text
+file, makes it ask for administrator rights and gives it the same
+Windows 95 look as the setup windows, drawn by the IS3.UninstLook folder
+(this project's own files; UNINST.EXE itself is not changed). The
+setup installs it as %WINDIR%\uninst.exe in place of the package's own
+uninstaller (and in place of any uninst.exe already there, even a
+newer-numbered one), and puts the folder and the manifest beside it
+(%WINDIR%\IS3.UninstLook and %WINDIR%\uninst.exe.manifest, both
+hidden; the manifest is also read-only), so the program can later be removed from
+Apps / Add or Remove Programs. Without UNINST.EXE, the package's own
+uninstaller is used, as before. The same happens if any of the four
+files (UNINST.EXE, UNINST.EXE.manifest, IS3.UninstLook\version.dll and
+IS3.UninstLook\IS3.UninstLook.manifest) is not exactly the one this
+release shipped: setup checks each one before it is copied into the
+Windows folder, so keep them unchanged.
+
+With Method 1, copying UNINST.EXE into the package folder REPLACES the
+package's own uninst.exe there (Windows file names ignore case). Keep a
+copy of the original first if you want it back; or use Method 2, which
+leaves the package folder untouched. Copy the manifest and the
+IS3.UninstLook folder into the package folder with it.
+
+Please note:
+- UNINST.EXE is third-party software (InstallShield; trademark of
+  Flexera Software LLC). It is not covered by this project's MIT
+  license, is not affiliated with or supported by its rights holder,
+  and is provided as-is, without warranty. It is unmodified; the
+  manifest and the IS3.UninstLook folder are separate files. See
+  NOTICE.txt.
+- It is optional. If you would rather not use it, delete UNINST.EXE,
+  its manifest and the IS3.UninstLook folder.
+- %WINDIR%\uninst.exe is shared by all InstallShield3 programs on the
+  computer, so once a setup installs this copy, every such program,
+  including ones installed earlier, is uninstalled by it.
+- A setup puts UNINST.EXE, its manifest and the IS3.UninstLook folder
+  into the Windows folder only when they are byte for byte the files
+  shipped here (checked with SHA-256). A changed copy is left out, and
+  the package's own uninstaller is used instead.
+
+Safety
+------
+
+setup32.exe runs with administrator rights, so it is careful with them:
+it loads Windows DLLs only from the System32 folder; it unpacks the
+setup engine into its own folder under %TEMP% that only administrators
+can open, keeps that folder locked while setup runs and deletes it
+afterwards (folders left by a setup that was cut off are removed the
+next time); it checks the file names a package gives it; it removes
+only files and folders setup itself made; and closing it early also
+ends the setup it started.
+
+Windows versions
+----------------
+
+Supported: Windows XP (from its first release) to Windows 11, 32-bit
+and 64-bit. Not Windows 2000 or Windows 95 / 98 / Me: the original
+setup runs there by itself, and these files need XP. Beta versions of
+Windows XP ("Whistler") and of Server 2003 (Whistler Server, .NET
+Server) are refused, and these files cannot start on Windows Neptune.
+Windows XP 64-Bit Edition and Server 2003 for Itanium: these files should work there by hand (Method 2), but nobody
+has tried; Windows' own sounds and pointers stay there, and the MSI is
+for x64 Windows only.
+- 64-bit Windows cannot run the package's 16-bit SETUP.EXE at all:
+  there the launcher is what makes the package install.
+- 32-bit Windows can still run the 16-bit SETUP.EXE itself; the
+  launcher works there too, as an alternative.
+- XP and Vista: no copy progress on the taskbar and no About / Cancel
+  buttons in its preview (they need the Windows 7 taskbar).
+- XP: a restart during the copy is not held back (Vista and later
+  list setup on Windows' restart page while files are copied).
+
+What some packages do on their own
+----------------------------------
+
+These come from the packages' own setup scripts, not from the
+launcher; the original 16-bit setup does the same on Windows XP.
+- Some setups (Reading Journey 2, for example) treat every Windows
+  except Windows 95 as an old one: they show "Program Group" pages
+  and make no Start menu shortcuts.
+- Rugrats Adventure Game checks the sound card at its first page. On
+  a PC (or virtual machine) with no sound device it shows a "System
+  Detection" box with garbled text; answer Yes and setup goes on.
+- AT&T WorldNet (Netscape Communicator 4.5): its Apps / Add or Remove
+  Programs entry starts a 16-bit program (cd32.exe), which 64-bit
+  Windows cannot run, so it cannot be uninstalled from there. This
+  release does not handle it.
+
+Pure 16-bit packages
+--------------------
+
+Packages with no _SETUP32.LIB or _INST32I.EX_ are 16-bit only, and
+setup32.exe refuses them with Error 150. The converter for those,
+is3conv, is not part of this release: it is built from the source
+(src32\is3conv.c, see README.md), and a prebuilt copy follows in
+1.0.0.0a. It writes a converted copy of the package, and you then use
+any Method on that copy. Setups inside the package (such as Barbie Print'n
+Play's own uninstaller) are converted in the same copy. On 32-bit Windows the package's own SETUP.EXE runs
+as it is (Windows' 16-bit support, NTVDM), and the Error 150 box says
+so there; 64-bit Windows cannot run it.
+
+Wine
+----
+
+Not tested under Wine. Notes:
+- Wine itself can run 16-bit programs in many configurations; where it
+  can, the package's own SETUP.EXE may already work and this launcher
+  is optional. Builds without 16-bit support need it.
+- Use a prefix that can run 32-bit programs (setup32.exe is 32-bit).
+- Use Method 1 or 2; the MSI's NtVdm64 mapping is a Windows feature
+  that Wine does not use.
+
+Removing
+--------
+
+Delete the files you copied. What a setup installs is removed with that
+program's own uninstaller. setup32.exe also keeps a small list of the
+Start menu folders setups create, %WINDIR%\_is3grp.ini, so a later
+uninstall can remove them; delete it once those programs are gone.

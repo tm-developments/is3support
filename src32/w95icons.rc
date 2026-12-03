@@ -1,0 +1,20 @@
+/* Windows 95 message-box icons (owner decision 2026-11-14).  Compiled
+ * only when res/ holds them (Makefile: make icons W95ICONS=<dir>); they
+ * are Microsoft's and stay out of the public repo (NOTICE.txt). */
+#include "w95icons.h"
+
+W95_ICO_ERROR       ICON "res/MSG_ERROR.ico"
+W95_ICO_INFORMATION ICON "res/MSG_INFORMATION.ico"
+W95_ICO_QUESTION    ICON "res/MSG_QUESTION.ico"
+W95_ICO_WARNING     ICON "res/MSG_WARNING.ico"
+W95_ICO_WINLOGO     ICON "res/WINLOGO.ico"
+
+#ifdef IS3_W95CANCEL
+W95_ICO_CANCEL      ICON "res/CANCEL.ico"
+#endif
+
+#ifdef IS3_W95SOUNDS
+/* The Windows 95 sounds (make w95sounds), for w95ui.c. */
+W95_SND_CHORD WAVE "res/CHORD.wav"
+W95_SND_DING  WAVE "res/DING.wav"
+#endif

@@ -1,0 +1,43 @@
+/* uninstlook.rc -- version information for IS3.UninstLook\version.dll,
+ * the uninstaller's look DLL (verproxy.c + the theme-only x86redir.c).
+ *
+ * Step 11b (owner, 2026-11-26): the owner's own block, every field as the
+ * owner gave it.  The DLL is the port's own code, so no InstallShield
+ * copyright line; the Windows 95 icons and sounds it embeds (w95icons.rc,
+ * from the builder's own copies) are Microsoft's, named here and in
+ * NOTICE.txt.  "unInstallShield" is the name UNINST.EXE's own splash and
+ * dialog use.  Its version is its own (1.0.0.0): decision 4d keeps the
+ * originals' versions on files that have an original, and this one has
+ * none.  "\251" is the copyright sign in code page 1252. */
+#include <windows.h>
+
+1 VERSIONINFO
+FILEVERSION     1,0,0,0
+PRODUCTVERSION  1,0,0,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_DLL
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "CompanyName",      "T.M. DEVELOPMENTS"
+            VALUE "FileDescription",  "unInstallShield3 Resources & Fixes DLL"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "version.dll"
+            VALUE "LegalCopyright",   "\251 2026 T.M. DEVELOPMENTS. "
+                                      "Windows 95 icons and sounds \251 "
+                                      "Microsoft Corporation."
+            VALUE "OriginalFilename", "version.dll"
+            VALUE "ProductName",      "16-Bit InstallShield3 Support"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1252
+    END
+END

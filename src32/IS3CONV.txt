@@ -1,0 +1,86 @@
+is3conv -- converter for pure 16-bit InstallShield3 packages
+=============================================================
+
+A separate download from 16-Bit InstallShield3 Support (the MSI or the
+manual ZIP), which provides the launcher, setup32.exe. You need the
+launcher too: is3conv only prepares a package so the launcher can run it.
+
+When you need it
+----------------
+
+Most InstallShield3 packages carry a 32-bit engine (_INST32I.EX_) and
+run with the launcher as they are. Some older ones are 16-bit only (no
+_SETUP32.LIB or _INST32I.EX_); the launcher refuses those with
+Error 150. is3conv makes a converted COPY of such a package that the
+launcher can run, keeping the package's own wizard and pictures. The
+original package is not changed.
+
+What is in this ZIP
+-------------------
+
+  is3conv.exe            The converter.
+  reference\             InstallShield3 engine (_INST32I.EX_) and
+                         support library (_setup.lib) that the converted
+                         copy gets. Third-party, see below.
+  IS3CONV.txt            This file.
+  LICENSE.txt,           MIT license and third-party notices.
+  NOTICE.txt
+
+Use
+---
+
+Keep the reference\ folder next to is3conv.exe, then:
+
+  is3conv.exe <16-bit package folder> <new folder>
+
+<new folder> must not exist yet. Then run the launcher on the copy:
+copy setup32.exe into <new folder> and run it there, or run
+setup32.exe -is3pkg"<new folder>\SETUP.EXE" (see the launcher's
+MANUAL.txt).
+
+With the MSI installed
+----------------------
+
+If the 16-Bit InstallShield3 Support MSI is installed (before or after
+the conversion), you do not need to copy or start setup32.exe at all:
+double-click the converted copy's own SETUP.EXE, the package's original
+16-bit installer. On 64-bit Windows the MSI tells Windows to start the
+32-bit launcher in its place, which then runs the converted copy.
+
+- Use the SETUP.EXE in <new folder>, not the one in the original
+  package: the original is still 16-bit only, and the launcher refuses
+  it with Error 150.
+- This redirection is a 64-bit Windows feature. On 32-bit Windows the
+  original 16-bit SETUP.EXE runs by itself and needs neither the MSI
+  nor this converter.
+
+Packages inside the package are converted too: a folder anywhere in
+the copy that holds its own 16-bit InstallShield3 setup (a SETUP.INS
+and a 16-bit _SETUP.LIB), such as Barbie's PRINTPLY\UNINSTAL uninstaller,
+gets the same _SETUP32.LIB and _INST32I.EX_ in place, so it runs with
+the launcher as well.
+
+Some titles must be installed from a drive root (run-from-CD games such
+as Barbie): SUBST <new folder> to a drive letter and run it from there.
+
+The reference files
+-------------------
+
+Please note:
+- The files in reference\ are third-party software (InstallShield3
+  engine 3.00.116 and support library; InstallShield is a registered
+  trademark of Flexera Software LLC), unmodified. They are not covered
+  by this project's MIT license, are not affiliated with or supported by
+  their rights holder, are included without a license from them, and
+  are provided as-is, without warranty. See NOTICE.txt.
+- They are optional. If you would rather not use them, delete the
+  reference\ folder and give is3conv the _INST32I.EX_ and _setup.lib of
+  any 32-bit InstallShield3 package you own:
+
+    is3conv.exe <package> <new folder> <folder holding those two files>
+
+Removing
+--------
+
+Delete the files. is3conv installs nothing; converted copies are
+ordinary folders you can delete once the program is installed.

@@ -1,0 +1,60 @@
+/* lzwserv.rc -- version information for lzwserv.exe, the port's 32-bit
+ * stand-in for the engine's 16-bit LZWSERV.EXE (lzwserv.c; embedded in
+ * setup32.exe as RCDATA 7901 and written as _INZ0432._MP).
+ *
+ * Owner, 2026-11-26: modeled on the original's block (re/extracted/
+ * LZWSERV.EXE: 2.0.050.0, "Lzw Server Exe", "Copyright Stirling
+ * Technologies, Inc. 1993", ProductName "InstallSHIELD", 0409 / 1252),
+ * the version kept (decision 4d), the port's publisher and product, the
+ * original's copyright after the port's own, as setup32.exe's block
+ * (launcher.rc).  OriginalFilename / InternalName follow the file's name
+ * (renamed from lzwserv32.exe the same day).  "\251" is the copyright
+ * sign in code page 1252. */
+#include <windows.h>
+
+/* asInvoker only (lzwserv.manifest): the version block below would
+ * otherwise trip installer detection (error 740 from CreateProcess). */
+1 24 "lzwserv.manifest"     /* CREATEPROCESS_MANIFEST_RESOURCE_ID, RT_MANIFEST */
+
+/* Owner 2026-12-02: the Windows 95 icons and sounds built in (the Makefile
+ * passes IS3_W95ICONS / IS3_W95SOUNDS when it links them; NOTICE.txt)
+ * named as Microsoft's, as in setup32.exe's block. */
+#if defined(IS3_W95ICONS) && defined(IS3_W95SOUNDS)
+#define IS3_MS_NOTE ". Windows 95 icons and sounds \251 Microsoft Corporation."
+#elif defined(IS3_W95ICONS)
+#define IS3_MS_NOTE ". Windows 95 icons \251 Microsoft Corporation."
+#else
+#define IS3_MS_NOTE ""
+#endif
+
+1 VERSIONINFO
+FILEVERSION     2,0,50,0
+PRODUCTVERSION  2,0,50,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "CompanyName",      "T.M. DEVELOPMENTS"
+            VALUE "FileDescription",  "Lzw Server Exe (32-Bit)"
+            VALUE "FileVersion",      "2.0.50.0"
+            VALUE "InternalName",     "lzwserv.exe"
+            VALUE "LegalCopyright",   "Port: \251 2026 T.M. DEVELOPMENTS; "
+                                      "Original: Copyright Stirling "
+                                      "Technologies, Inc. 1993"
+                                      IS3_MS_NOTE
+            VALUE "OriginalFilename", "lzwserv.exe"
+            VALUE "ProductName",      "16-Bit InstallShield3 Support"
+            VALUE "ProductVersion",   "2.0.50.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1252
+    END
+END

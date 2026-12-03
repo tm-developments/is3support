@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- lzwserv.exe (owner 2026-11-26).  Only asInvoker: with the version
+     block (ProductName "16-Bit InstallShield3 Support") Windows' installer
+     detection would otherwise demand elevation of a manifest-less 32-bit
+     program, and the engine's plain CreateProcess fails with error 740.
+     Nothing else (no DPI, no Common Controls 6): as it ran before. -->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+</assembly>
